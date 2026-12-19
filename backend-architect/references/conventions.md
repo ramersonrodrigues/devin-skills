@@ -34,7 +34,7 @@ node ace make:test customers/crud --suite=functional
 | Colunas | snake_case | `full_name`, `created_at`, `is_active` |
 | Variáveis/funções TS | camelCase | `birthDate` no código vira `birth_date` só no banco/JSON |
 | Rotas | kebab-case plural | `/customers`, `/auth/forgot-password` |
-| Permissões | `<recurso>.<ação>` | `customers.create` — ações: `list`, `view`, `create`, `update`, `delete` |
+| Permissões | `<recurso>.<ação>` | `customers.create` — ações: `view` (cobre listagem E detalhe), `create`, `update`, `delete`. **Não existe `list`**: o frontend confere com `includes()` e o mock só conhece essas quatro |
 | Migration | timestamp + verbo | `1737000000_create_customers_table.ts` |
 | Exceções de negócio | PascalCase + Error | `NotFoundError`, `ConflictError` |
 
@@ -108,7 +108,7 @@ export default class CustomersController {
 ```typescript
 router
   .group(() => {
-    router.get('/', [CustomersController, 'index']).use(middleware.permission('customers.list'))
+    router.get('/', [CustomersController, 'index']).use(middleware.permission('customers.view'))
     // ...
   })
   .prefix('/customers')
@@ -141,3 +141,27 @@ router
 - Sem `node_modules` de dev na imagem final; `.dockerignore` enxuto.
 - `docker-compose.yml` local: só a API + envs, para quem quiser rodar containerizado em dev
   (o desenvolvimento normal é `npm run dev` direto na máquina).
+
+## Pegadinhas do AdonisJS v7 (descobertas construindo o template — não repita os erros)
+
+1. **Lucid serializa em camelCase por padrão** (mudou do v6!). O contrato é snake_case, então
+   TODA resposta passa por mapper explícito (`app/mappers/`) que monta o DTO com as chaves certas.
+   Nunca confie na serialização default do model — e nunca use o ApiSerializer/transformers do
+   starter kit, que embrulha tudo em `data` e colide com o formato `{ data, meta }` das listas.
+2. **Models são gerados do schema real** (`database/schema.ts`, regenerado a cada migration).
+   Nunca edite model à mão: mexa na migration, rode-a, e o schema regenera.
+3. **`:id` de rota usa `router.matchers.number()`** — valida e converte no router; id não
+   numérico vira 404 antes de chegar ao controller. Sem isso, `NaN` vaza para o SQL e vira 500
+   (bug real: `invalid input syntax for type integer: "NaN"`).
+4. **`await model.refresh()` depois de create/update no service** — o model recém-gravado carrega
+   os valores crus do input (string em coluna de data); o refresh hidrata com os tipos do banco
+   (DateTime). Sem isso o mapper quebra com `toISODate is not a function` (bug real).
+5. **Rate limit desligado em teste** (`if (app.inTest) return next()`) — os testes fazem login
+   pelo mesmo IP dezenas de vezes e cairiam em 429 no meio da suíte (bug real da primeira rodada).
+6. **O cliente de API tipado do Tuyau** torna `response.body()` uma união de tipos nos testes —
+   use `const body: any = response.body()` nos pontos de asserção livre.
+7. **Scaffolder `create-adonisjs` é interativo demais para automação** — para criar base do zero,
+   copie o starter kit `api` direto do repo `adonisjs/starter-kits` (foi o que o template fez).
+   Na prática, APIs novas nascem do nosso template, então isso raramente importa.
+8. **VineJS v4**: mensagens em pt-BR via `SimpleMessagesProvider` global em `start/validator.ts`,
+   não por validator.

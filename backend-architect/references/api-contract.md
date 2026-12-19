@@ -72,7 +72,7 @@ snake_case, porque o frontend já consome assim.
   "name": "Admin Demo",
   "email": "admin@demo.com",
   "avatarUrl": null,
-  "permissions": ["customers.list", "customers.view", "..."]
+  "permissions": ["customers.view", "customers.create", "..."]
 }
 ```
 
@@ -162,7 +162,7 @@ Exemplo com `customers`; vale para todo recurso do padrão.
 
 | Rota | Permissão | Resposta |
 |---|---|---|
-| `GET /customers` (paginado) | `customers.list` | `{ data, meta }` |
+| `GET /customers` (paginado) | `customers.view` | `{ data, meta }` |
 | `GET /customers/:id` | `customers.view` | objeto ou 404 |
 | `POST /customers` | `customers.create` | **201** com o objeto criado |
 | `PUT /customers/:id` | `customers.update` | 200 com o objeto atualizado |

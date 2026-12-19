@@ -101,8 +101,8 @@ Implementação custom que reproduz **exatamente** o contrato do mock-server (de
 ```typescript
 export const PERMISSIONS = {
   admin: ['*'],
-  member: ['customers.list', 'customers.view', 'customers.create', 'customers.update', 'customers.delete'],
-  viewer: ['customers.list', 'customers.view'],
+  member: ['customers.view', 'customers.create', 'customers.update', 'customers.delete'],
+  viewer: ['customers.view'],
 } as const
 ```
 

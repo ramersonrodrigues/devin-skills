@@ -180,7 +180,7 @@ export default class <Entidade>sController {
 ```typescript
 router
   .group(() => {
-    router.get('/', [<Entidade>sController, 'index']).use(middleware.permission('<entidade>s.list'))
+    router.get('/', [<Entidade>sController, 'index']).use(middleware.permission('<entidade>s.view'))
     router.post('/', [<Entidade>sController, 'store']).use(middleware.permission('<entidade>s.create'))
     router.get('/:id', [<Entidade>sController, 'show']).use(middleware.permission('<entidade>s.view'))
     router.put('/:id', [<Entidade>sController, 'update']).use(middleware.permission('<entidade>s.update'))
